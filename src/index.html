@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Moto do Musarra</title>
+<style>
+:root { --placa:#0b6a3f; --placa2:#08502f; --branco:#fbfaf3; --amarelo:#ffc629; --fonte: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #1b2a33; font-family: var(--fonte); color: var(--branco); user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[hidden] { display: none !important; }
+#hud { position: fixed; inset: 0; pointer-events: none; padding: max(18px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); text-shadow: 0 1px 3px rgba(0,0,0,.65), 0 0 14px rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+#pontos { font-size: 46px; font-weight: 700; line-height: 1; }
+#dist { font-size: 19px; margin-top: 5px; }
+#vel { position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); text-align: right; line-height: .9; }
+#vel b { font-size: 92px; font-weight: 700; } #vel span { font-size: 20px; margin-left: 6px; }
+#giro { width: 210px; height: 8px; margin: 12px 0 0 auto; background: rgba(0,0,0,.4); } #giro i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--branco); }
+#marcha { font-size: 18px; margin-top: 9px; }
+#aviso { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); text-align: center; white-space: nowrap; font-weight: 700; font-size: 38px; color: var(--amarelo); opacity: 0; }
+#aviso.on { animation: sobe .95s ease-out; }
+@keyframes sobe { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.9); } 14% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -16px); } }
+#contra { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); background: var(--amarelo); color: #17150c; text-shadow: none; font-weight: 700; font-size: 18px; padding: 7px 14px 6px; border-radius: 4px; white-space: nowrap; }
+.placa { position: fixed; background: var(--placa); border-radius: 14px; padding: 9px; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+.placa > div { border: 3px solid var(--branco); border-radius: 8px; padding: 26px 30px 24px; }
+#inicio { left: clamp(16px, 5vw, 76px); top: 50%; transform: translateY(-50%); width: min(430px, calc(100vw - 32px)); }
+#fim, #pausa { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); }
+h1 { font-size: clamp(42px, 5.4vw, 62px); line-height: .92; font-weight: 700; } h2 { font-size: 42px; line-height: 1; font-weight: 700; }
+p { font-size: 18px; line-height: 1.4; margin-top: 14px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin-top: 18px; font-size: 17px; align-items: baseline; } dt { font-weight: 700; } dd { margin: 0; }
+#fim dl { font-size: 20px; } #fim dd { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; } #fim dt { font-weight: 400; }
+button { font: inherit; cursor: pointer; }
+.ir { margin-top: 22px; width: 100%; border: 0; border-radius: 6px; background: var(--branco); color: var(--placa2); font-size: 25px; font-weight: 700; padding: 13px 16px 11px; } .ir:hover { background: var(--amarelo); color: #17150c; } button:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 3px; }
+#toque { position: fixed; inset: auto 0 0 0; height: 46%; display: none; } .toque #toque { display: block; }
+#toque button { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(0,0,0,.28); color: #fff; font-size: 30px; touch-action: none; }
+#te { left: 20px; } #td { left: 118px; } #tf { right: 22px; font-size: 18px !important; }
+.toque #vel { bottom: auto; top: 18px; } .toque #vel b { font-size: 62px; } .toque #giro { width: 130px; } .toque .teclas { display: none; } body:not(.toque) .dedos { display: none; }
+@media (min-width: 900px) { #fim { left: clamp(16px, 5vw, 76px); transform: translateY(-50%); } }
+@media (max-width: 720px) { #inicio { top: auto; bottom: 18px; transform: none; } .placa > div { padding: 18px 20px; } #aviso { font-size: 28px; } #pontos { font-size: 36px; } #contra { top: 92px; } p { font-size: 16px; margin-top: 10px; } }
+@media (max-height: 520px) { .placa > div { padding: 12px 20px; } h1 { font-size: 34px; } dl { margin-top: 10px; gap: 2px 14px; font-size: 15px; } p { margin-top: 6px; font-size: 15px; } .ir { margin-top: 10px; padding: 8px; } }
+</style>
+</head>
+<body>
+<canvas id="tela" aria-label="Jogo de moto em 3D"></canvas>
+<div id="hud" hidden>
+  <div id="pontos">0</div><div id="dist">0,0 km</div>
+  <div id="contra" hidden>Contramão: pontos em dobro</div>
+  <div id="aviso" role="status"></div>
+  <div id="vel"><div><b id="kmh">0</b><span>km/h</span></div><div id="giro"><i></i></div><div id="marcha">1ª marcha</div></div>
+</div>
+<div id="toque" hidden><button id="te" aria-label="Esquerda">◀</button><button id="td" aria-label="Direita">▶</button><button id="tf">Freio</button></div>
+<section id="inicio" class="placa"><div>
+  <h1>Moto do Musarra</h1>
+  <p>Corte o trânsito sem bater. Quanto mais perto você passar dos carros, mais pontos faz.</p>
+  <dl class="teclas"><dt>↑ ou W</dt><dd>acelerar</dd><dt>↓ ou S</dt><dd>frear</dd><dt>← → ou A D</dt><dd>inclinar a moto</dd><dt>C</dt><dd>trocar a câmera</dd><dt>M / P</dt><dd>som / pausa</dd></dl>
+  <p class="dedos">A moto acelera sozinha. Use as setas para desviar e o freio quando apertar.</p>
+  <button class="ir" id="jogar">Pilotar</button>
+</div></section>
+<section id="pausa" class="placa" hidden><div><h2>Pausado</h2><button class="ir" id="voltar">Continuar</button></div></section>
+<section id="fim" class="placa" hidden><div><h2 id="fimTitulo">Você caiu</h2>
+  <dl><dt>Pontos</dt><dd id="fPontos"></dd><dt>Recorde</dt><dd id="fRecorde"></dd><dt>Distância</dt><dd id="fDist"></dd><dt>Velocidade máxima</dt><dd id="fVel"></dd><dt>Finas tiradas</dt><dd id="fFinas"></dd></dl>
+  <button class="ir" id="denovo">Pilotar de novo</button></div></section>
+{{JOGO}}
+</body>
+</html>
